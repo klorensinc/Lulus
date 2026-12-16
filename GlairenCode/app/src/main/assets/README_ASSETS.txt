@@ -1,0 +1,1 @@
+Runtime faylları GitHub Actions build zamanı avtomatik endirilir: Alpine ARM64 rootfs, statik PRoot və rootfs-dən çıxarılan musl loader. BusyBox ayrıca tələb olunmur; Alpine rootfs öz /bin/busybox faylını ehtiva edir.

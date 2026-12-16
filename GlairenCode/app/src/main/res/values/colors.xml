@@ -1,0 +1,6 @@
+<resources>
+    <color name="gc_bg">#0B0F14</color>
+    <color name="gc_accent">#22C55E</color>
+    <color name="gc_text">#E5E7EB</color>
+    <color name="ic_launcher_background">#101418</color>
+</resources>

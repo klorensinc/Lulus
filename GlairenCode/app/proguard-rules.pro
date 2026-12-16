@@ -1,0 +1,2 @@
+-keep class com.termux.** { *; }
+-keep class com.glairen.code.** { *; }

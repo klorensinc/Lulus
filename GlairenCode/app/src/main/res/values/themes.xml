@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.GlairenCode" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:statusBarColor">@color/gc_bg</item>
+        <item name="android:navigationBarColor">@color/gc_bg</item>
+        <item name="colorPrimary">@color/gc_accent</item>
+    </style>
+</resources>

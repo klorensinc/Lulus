@@ -1,0 +1,46 @@
+name: Build Android APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Download Alpine ARM64 root filesystem and PRoot
+        working-directory: GlairenCode
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets
+          ROOTFS_URL="https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/aarch64/alpine-minirootfs-3.20.3-aarch64.tar.gz"
+          curl -fL --retry 3 "$ROOTFS_URL" -o app/src/main/assets/rootfs.tar.gz
+          curl -fL --retry 3 "https://github.com/termux/proot/releases/download/v5.1.107.77/proot-static-arm64" -o app/src/main/assets/proot
+          chmod 755 app/src/main/assets/proot
+          # RootfsInstaller.kt requires a BusyBox binary as a separate asset.
+          BUSYBOX_PATH="$(tar -tzf app/src/main/assets/rootfs.tar.gz | grep -m1 -E '(^|\./)bin/busybox$')"
+          test -n "$BUSYBOX_PATH"
+          tar -xOf app/src/main/assets/rootfs.tar.gz "$BUSYBOX_PATH" > app/src/main/assets/busybox
+          chmod 755 app/src/main/assets/busybox
+          LOADER_PATH="$(tar -tzf app/src/main/assets/rootfs.tar.gz | grep -m1 'lib/ld-musl-aarch64.so.1$')"
+          test -n "$LOADER_PATH"
+          tar -xOf app/src/main/assets/rootfs.tar.gz "$LOADER_PATH" > app/src/main/assets/loader
+          chmod 755 app/src/main/assets/loader
+      - name: Build debug APK
+        working-directory: GlairenCode
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Glairen-Code-Android-APK
+          path: GlairenCode/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
