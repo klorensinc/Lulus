@@ -27,7 +27,6 @@ jobs:
           curl -fL --retry 3 "$ROOTFS_URL" -o app/src/main/assets/rootfs.tar.gz
           curl -fL --retry 3 "https://github.com/termux/proot/releases/download/v5.1.107.77/proot-static-arm64" -o app/src/main/assets/proot
           chmod 755 app/src/main/assets/proot
-          # RootfsInstaller.kt requires a BusyBox binary as a separate asset.
           BUSYBOX_PATH="$(tar -tzf app/src/main/assets/rootfs.tar.gz | grep -m1 -E '(^|\./)bin/busybox$')"
           test -n "$BUSYBOX_PATH"
           tar -xOf app/src/main/assets/rootfs.tar.gz "$BUSYBOX_PATH" > app/src/main/assets/busybox
