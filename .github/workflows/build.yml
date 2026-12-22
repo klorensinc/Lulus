@@ -35,11 +35,12 @@ jobs:
           curl -fL --retry 3 "https://github.com/proot-me/proot/releases/download/v5.3.0/proot-v5.3.0-aarch64-static" -o app/src/main/assets/proot
           echo "fa10b1a7818c2f5b1dcb5834450570c368c9ecf66d31521509621b95c4538a45  app/src/main/assets/proot" | sha256sum -c -
           chmod 755 app/src/main/assets/proot
-          BUSYBOX_PATH="$(tar -tzf app/src/main/assets/rootfs.tar.gz | grep -m1 -E '(^|\./)bin/busybox$')"
+          tar -tzf app/src/main/assets/rootfs.tar.gz > "$RUNNER_TEMP/rootfs.list"
+          BUSYBOX_PATH="$(grep -m1 -E '(^|\./)bin/busybox$' "$RUNNER_TEMP/rootfs.list")"
           test -n "$BUSYBOX_PATH"
           tar -xOf app/src/main/assets/rootfs.tar.gz "$BUSYBOX_PATH" > app/src/main/assets/busybox
           chmod 755 app/src/main/assets/busybox
-          LOADER_PATH="$(tar -tzf app/src/main/assets/rootfs.tar.gz | grep -m1 'lib/ld-musl-aarch64.so.1$')"
+          LOADER_PATH="$(grep -m1 'lib/ld-musl-aarch64.so.1$' "$RUNNER_TEMP/rootfs.list")"
           test -n "$LOADER_PATH"
           tar -xOf app/src/main/assets/rootfs.tar.gz "$LOADER_PATH" > app/src/main/assets/loader
           chmod 755 app/src/main/assets/loader
