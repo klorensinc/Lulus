@@ -47,16 +47,6 @@ jobs:
       - name: Build debug APK
         working-directory: GlairenCode
         run: gradle --no-daemon assembleDebug
-      - name: TEMP inspect Termux API
-        if: always()
-        shell: bash
-        run: |
-          find ~/.gradle -iname '*terminal-emulator*' | sed 's/^/API| FOUND /'
-          for a in $(find ~/.gradle -iname 'terminal-emulator*.aar' -o -iname 'terminal-emulator*.jar' | grep -v sources); do
-            d=$(mktemp -d)
-            case "$a" in *.aar) unzip -q -o "$a" classes.jar -d "$d"; J="$d/classes.jar";; *) J="$a";; esac
-            javap -cp "$J" com.termux.terminal.TerminalSessionClient 2>&1 | sed 's/^/API| /'
-          done
       - uses: actions/upload-artifact@v4
         with:
           name: Glairen-Code-Android-APK
